@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "School Management API",
+    "_postman_id": "school-mgmt-api-v1",
+    "description": "API collection for the School Management system.\n\n## Setup\n1. Import this collection into Postman.\n2. Set the `baseUrl` variable to your server URL (default: `http://localhost:3000`).\n3. Run the requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "Change to your deployed URL when testing live API."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Verify the server is running."
+      },
+      "response": [
+        {
+          "name": "200 – Server Running",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"🏫 School Management API is running.\",\n  \"version\": \"1.0.0\",\n  \"endpoints\": {\n    \"addSchool\": \"POST /addSchool\",\n    \"listSchools\": \"GET  /listSchools?latitude=<lat>&longitude=<lng>\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Add School – Success",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Delhi Public School\",\n  \"address\": \"Mathura Road, New Delhi, Delhi 110003\",\n  \"latitude\": 28.5562,\n  \"longitude\": 77.2410\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/addSchool",
+          "host": ["{{baseUrl}}"],
+          "path": ["addSchool"]
+        },
+        "description": "Adds a new school. All four fields are required."
+      },
+      "response": [
+        {
+          "name": "201 – Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"success\": true,\n  \"message\": \"School added successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Delhi Public School\",\n    \"address\": \"Mathura Road, New Delhi, Delhi 110003\",\n    \"latitude\": 28.5562,\n    \"longitude\": 77.241\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Add School – Validation Error",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"address\": \"Some Road\",\n  \"latitude\": 999,\n  \"longitude\": \"abc\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/addSchool",
+          "host": ["{{baseUrl}}"],
+          "path": ["addSchool"]
+        },
+        "description": "Demonstrates validation errors for bad input."
+      },
+      "response": [
+        {
+          "name": "400 – Validation Failed",
+          "status": "Bad Request",
+          "code": 400,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": [\n    \"`name` is required and must be a non-empty string.\",\n    \"`latitude` must be between -90 and 90.\",\n    \"`longitude` must be a valid number.\"\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Add School – Duplicate",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"DPS Copy\",\n  \"address\": \"Same Location\",\n  \"latitude\": 28.5562,\n  \"longitude\": 77.2410\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/addSchool",
+          "host": ["{{baseUrl}}"],
+          "path": ["addSchool"]
+        },
+        "description": "Sends the same coordinates as an existing school."
+      },
+      "response": [
+        {
+          "name": "409 – Conflict",
+          "status": "Conflict",
+          "code": 409,
+          "body": "{\n  \"success\": false,\n  \"message\": \"A school already exists at these coordinates.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "List Schools – Sorted by Proximity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/listSchools?latitude=28.6139&longitude=77.2090",
+          "host": ["{{baseUrl}}"],
+          "path": ["listSchools"],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "28.6139",
+              "description": "User's current latitude (New Delhi)"
+            },
+            {
+              "key": "longitude",
+              "value": "77.2090",
+              "description": "User's current longitude (New Delhi)"
+            }
+          ]
+        },
+        "description": "Returns all schools sorted by proximity to the supplied coordinates. Uses the Haversine formula."
+      },
+      "response": [
+        {
+          "name": "200 – Sorted List",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Schools fetched and sorted by proximity.\",\n  \"userLocation\": { \"latitude\": 28.6139, \"longitude\": 77.209 },\n  \"count\": 3,\n  \"data\": [\n    {\n      \"id\": 4,\n      \"name\": \"St. Columbas School\",\n      \"address\": \"Ashok Place, New Delhi, Delhi 110001\",\n      \"latitude\": 28.6347,\n      \"longitude\": 77.2063,\n      \"distanceKm\": 2.35\n    },\n    {\n      \"id\": 1,\n      \"name\": \"Delhi Public School\",\n      \"address\": \"Mathura Road, New Delhi, Delhi 110003\",\n      \"latitude\": 28.5562,\n      \"longitude\": 77.241,\n      \"distanceKm\": 6.49\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Kendriya Vidyalaya\",\n      \"address\": \"IIT Campus, Hauz Khas, New Delhi 110016\",\n      \"latitude\": 28.5459,\n      \"longitude\": 77.1926,\n      \"distanceKm\": 7.58\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "List Schools – Missing Params",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/listSchools",
+          "host": ["{{baseUrl}}"],
+          "path": ["listSchools"]
+        },
+        "description": "Omits latitude and longitude to demonstrate validation."
+      },
+      "response": [
+        {
+          "name": "400 – Validation Failed",
+          "status": "Bad Request",
+          "code": 400,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": [\n    \"Query param `latitude` is required.\",\n    \"Query param `longitude` is required.\"\n  ]\n}"
+        }
+      ]
+    }
+  ]
+}
